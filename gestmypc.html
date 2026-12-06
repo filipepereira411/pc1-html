@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gest My PC · PC + GitHub CLI + Vercel CLI</title>
+<meta name="description" content="Painel local para ler o PC, gerar comandos PowerShell e cruzar as variantes GitHub CLI e Vercel CLI. Inclui gestmypc.exe para executar tudo." />
+<meta name="color-scheme" content="dark" />
+<link rel="stylesheet" href="css/gestmypc.css" />
+</head>
+<body>
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+
+<header class="topo">
+  <div class="marca">
+    <span class="logo" aria-hidden="true">PC</span>
+    <div>
+      <h1>Gest <span>My PC</span></h1>
+      <p>Lê o PC, gera os comandos certos e cruza as variantes <strong>GitHub CLI</strong> e <strong>Vercel CLI</strong> num só painel.</p>
+    </div>
+  </div>
+  <div class="chips" aria-label="Estado do ambiente">
+    <span class="chip" id="chipRede">Rede: a verificar</span>
+    <span class="chip" id="chipPlataforma">Plataforma: —</span>
+    <span class="chip" id="chipEcra">Ecrã: —</span>
+    <span class="chip" id="chipHora">—</span>
+  </div>
+</header>
+
+<nav class="separadores" role="tablist" aria-label="Módulos do Gest My PC">
+  <button type="button" role="tab" id="tab-pc" aria-controls="painel-pc" aria-selected="true" data-painel="pc">Este PC</button>
+  <button type="button" role="tab" id="tab-gh" aria-controls="painel-gh" aria-selected="false" data-painel="gh">GitHub CLI</button>
+  <button type="button" role="tab" id="tab-vercel" aria-controls="painel-vercel" aria-selected="false" data-painel="vercel">Vercel CLI</button>
+  <button type="button" role="tab" id="tab-organizar" aria-controls="painel-organizar" aria-selected="false" data-painel="organizar">Organizar</button>
+  <button type="button" role="tab" id="tab-variantes" aria-controls="painel-variantes" aria-selected="false" data-painel="variantes">Variantes <span class="contagem" id="contagemVariantes">0</span></button>
+</nav>
+
+<main id="conteudo">
+  <!-- ================= Este PC ================= -->
+  <section class="painel" id="painel-pc" role="tabpanel" aria-labelledby="tab-pc">
+    <div class="cabecalho-secao">
+      <div>
+        <h2>Este PC, visto de dois ângulos</h2>
+        <p>O browser só vê o que lhe é exposto. Para disco, processos, serviços e arranque, usa o <strong>gestmypc.exe</strong> ou os comandos abaixo — ambos leem o sistema a sério.</p>
+      </div>
+      <span class="marca-modulo">leitura local</span>
+    </div>
+
+    <div class="grelha-ambiente" id="cartoesAmbiente" aria-live="polite"></div>
+
+    <h3 class="grupo">Comandos para ler o sistema <span id="pcTotal">0 comandos</span></h3>
+    <div class="grelha-comandos" id="acoesPc"></div>
+    <div class="barra-acoes">
+      <button type="button" class="btn pequeno" data-selecionar-modulo="pc">Selecionar todos</button>
+      <button type="button" class="btn pequeno" data-limpar-modulo="pc">Limpar seleção</button>
+      <span class="contador">Cada comando é PowerShell 5.1+ · sem administrador, exceto onde indicado.</span>
+    </div>
+
+    <div class="nota info">
+      <span aria-hidden="true">ℹ</span>
+      <div><strong>O browser não mexe no disco.</strong> Copia o comando (ou descarrega o <code>.ps1</code>) e corre-o no PowerShell. O <code>gestmypc.exe</code> faz o mesmo com duplo clique e mostra a saída na janela.</div>
+    </div>
+  </section>
+
+  <!-- ================= GitHub CLI ================= -->
+  <section class="painel" id="painel-gh" role="tabpanel" aria-labelledby="tab-gh" hidden>
+    <div class="cabecalho-secao">
+      <div>
+        <h2>GitHub CLI <code>gh</code></h2>
+        <p>O mesmo objetivo do módulo PC, mas do lado dos repositórios: identidade, repos, pull requests, issues, releases, workflows e gists.</p>
+      </div>
+      <span class="marca-modulo gh">gh 2.x · instalado neste PC</span>
+    </div>
+
+    <div class="nota info">
+      <span aria-hidden="true">ℹ</span>
+      <div><strong>HTML copia · EXE executa.</strong> Comandos interativos (<code>gh auth login</code>, <code>gh repo create</code>) precisam de um terminal. O botão <em>Abrir terminal gh</em> do EXE abre um <code>cmd</code> nessa pasta.</div>
+    </div>
+
+    <div class="grelha-comandos" id="acoesGh"></div>
+    <div class="barra-acoes">
+      <button type="button" class="btn pequeno" data-selecionar-modulo="gh">Selecionar todos</button>
+      <button type="button" class="btn pequeno" data-limpar-modulo="gh">Limpar seleção</button>
+    </div>
+
+    <h3 class="grupo">Comando à medida <span>prefixo <code>gh</code> fixo</span></h3>
+    <div class="campo">
+      <span class="titulo">Escreve só os argumentos</span>
+      <div class="linha-campo">
+        <code>gh</code>
+        <input type="text" id="ghLivre" placeholder='repo list --limit 30' spellcheck="false" autocomplete="off" />
+        <button type="button" class="btn" id="ghCopiar">Copiar</button>
+      </div>
+    </div>
+    <div class="nota">
+      <span aria-hidden="true">⚠</span>
+      <div>Comandos que alteram estado (<code>repo create</code>, <code>pr merge</code>, <code>release create</code>) pedem confirmação no CLI. Lê sempre o que o <code>gh</code> devolve antes de responder <strong>y</strong>.</div>
+    </div>
+  </section>
+
+  <!-- ================= Vercel CLI ================= -->
+  <section class="painel" id="painel-vercel" role="tabpanel" aria-labelledby="tab-vercel" hidden>
+    <div class="cabecalho-secao">
+      <div>
+        <h2>Vercel CLI <code>vercel</code></h2>
+        <p>Quem está autenticado, que projetos existem, deployments, logs, domínios e variáveis de ambiente — com o projeto ligado por <code>.vercel/</code>.</p>
+      </div>
+      <span class="marca-modulo vercel">vercel 68.x · instalado neste PC</span>
+    </div>
+
+    <div class="nota info">
+      <span aria-hidden="true">ℹ</span>
+      <div><strong>Precisa de pasta ligada.</strong> Corre <code>vercel link</code> dentro do projeto (ou usa <code>--cwd</code>) para <code>vercel ls</code>, <code>env ls</code> e <code>logs</code> apontarem para o projeto certo. O EXE permite escolher a pasta de trabalho.</div>
+    </div>
+
+    <div class="grelha-comandos" id="acoesVercel"></div>
+    <div class="barra-acoes">
+      <button type="button" class="btn pequeno" data-selecionar-modulo="vercel">Selecionar todos</button>
+      <button type="button" class="btn pequeno" data-limpar-modulo="vercel">Limpar seleção</button>
+    </div>
+
+    <h3 class="grupo">Comando à medida <span>prefixo <code>vercel</code> fixo</span></h3>
+    <div class="campo">
+      <span class="titulo">Escreve só os argumentos</span>
+      <div class="linha-campo">
+        <code>vercel</code>
+        <input type="text" id="vercelLivre" placeholder="projects ls" spellcheck="false" autocomplete="off" />
+        <button type="button" class="btn" id="vercelCopiar">Copiar</button>
+      </div>
+    </div>
+    <div class="nota">
+      <span aria-hidden="true">⚠</span>
+      <div><code>vercel deploy --prod</code> publica para produção e <code>vercel logout</code> termina a sessão. Ambos pedem confirmação; o EXE pergunta antes de os executar.</div>
+    </div>
+  </section>
+
+  <!-- ================= Organizar ================= -->
+  <section class="painel" id="painel-organizar" role="tabpanel" aria-labelledby="tab-organizar" hidden>
+    <div class="cabecalho-secao">
+      <div>
+        <h2>Organizar uma pasta</h2>
+        <p>Agrupa os ficheiros da superfície (sem entrar em subpastas) por tipo, com pré-visualização, registo e <strong>desfazer</strong>. Nada é apagado.</p>
+      </div>
+      <span class="marca-modulo organizar">movimentos reversíveis</span>
+    </div>
+
+    <div class="painel-form">
+      <div class="campo">
+        <span class="titulo">Pastas base</span>
+        <div class="opcoes" id="pastasBase">
+          <label><input type="checkbox" name="pasta" value="Desktop" checked /> Ambiente de trabalho</label>
+          <label><input type="checkbox" name="pasta" value="Downloads" checked /> Downloads</label>
+          <label><input type="checkbox" name="pasta" value="Documents" checked /> Documentos</label>
+          <label><input type="checkbox" name="pasta" value="Pictures" /> Imagens</label>
+        </div>
+      </div>
+      <div class="campo">
+        <span class="titulo">Destino</span>
+        <div class="linha-campo">
+          <input type="text" id="pastaDestino" value="Organizado" spellcheck="false" />
+        </div>
+        <label class="opcoes" style="margin-top:9px"><input type="checkbox" id="incluirOutros" /> Incluir “Outros” (extensões desconhecidas)</label>
+      </div>
+      <div class="campo">
+        <span class="titulo">Categorias</span>
+        <div class="opcoes" id="categoriasOrganizar">
+          <label><input type="checkbox" data-categoria="Imagens" checked /> Imagens</label>
+          <label><input type="checkbox" data-categoria="Documentos" checked /> Documentos</label>
+          <label><input type="checkbox" data-categoria="Vídeo" checked /> Vídeo</label>
+          <label><input type="checkbox" data-categoria="Áudio" checked /> Áudio</label>
+          <label><input type="checkbox" data-categoria="Instaladores" checked /> Instaladores</label>
+          <label><input type="checkbox" data-categoria="Arquivos" checked /> Arquivos</label>
+          <label><input type="checkbox" data-categoria="Código" checked /> Código</label>
+          <label><input type="checkbox" data-categoria="Atalhos" checked /> Atalhos</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="barra-acoes">
+      <button type="button" class="btn principal" id="organizarScript">Descarregar .ps1</button>
+      <button type="button" class="btn" id="organizarCopiar">Copiar script</button>
+      <button type="button" class="btn" id="organizarPreview">Ver script</button>
+      <span class="contador">O script mostra o plano e só move com <code>-Executar</code>.</span>
+    </div>
+
+    <pre id="organizarPlano" hidden style="margin-top:14px;padding:14px;border:1px solid var(--borda);border-radius:12px;background:#0a0f14;color:#cfe3f5;font-family:var(--mono);font-size:12px;line-height:1.55;max-height:340px;overflow:auto;white-space:pre;"></pre>
+
+    <h3 class="grupo">Mapa de extensões <span>editável em <code>script\GestMyPC.ps1</code></span></h3>
+    <div class="tabela-envolvente">
+      <table>
+        <thead><tr><th>Categoria</th><th>Extensões</th><th>Destino</th></tr></thead>
+        <tbody id="mapaExtensoes"></tbody>
+      </table>
+    </div>
+
+    <div class="nota">
+      <span aria-hidden="true">⚠</span>
+      <div><strong>Só ficheiros na superfície de cada pasta.</strong> Pastas, ficheiros ocultos, <code>desktop.ini</code> e <code>Thumbs.db</code> ficam onde estão. Se o destino já existir, o ficheiro recebe um sufixo <code>-AAAAmmdd-HHMMSS</code>. O log fica em <code>%LOCALAPPDATA%\GestMyPC\</code> e o desfazer repõe a última organização.</div>
+    </div>
+    <div class="nota ok">
+      <span aria-hidden="true">✓</span>
+      <div>O <strong>gestmypc.exe</strong> tem o mesmo organizador com pré-visualização, confirmação e <em>Desfazer última organização</em>. Para esta pasta de projetos, usa o agrupamento por tipo de projeto descrito no <code>README.md</code>.</div>
+    </div>
+  </section>
+
+  <!-- ================= Variantes ================= -->
+  <section class="painel" id="painel-variantes" role="tabpanel" aria-labelledby="tab-variantes" hidden>
+    <div class="cabecalho-secao">
+      <div>
+        <h2>O mesmo objetivo, quatro variantes</h2>
+        <p>Cruza o que o browser faz, o que o PowerShell faz e o que cada CLI faz. É este mapa que o <code>gestmypc.exe</code> segue nos separadores PC, GitHub e Vercel.</p>
+      </div>
+      <span class="marca-modulo">pc · powershell · gh · vercel</span>
+    </div>
+
+    <div class="tabela-envolvente">
+      <table>
+        <thead>
+          <tr>
+            <th>Objetivo</th>
+            <th>HTML / JS</th>
+            <th>PowerShell</th>
+            <th>GitHub CLI</th>
+            <th>Vercel CLI</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaVariantes"></tbody>
+      </table>
+    </div>
+
+    <div class="nota info">
+      <span aria-hidden="true">ℹ</span>
+      <div><strong>Regra do projeto:</strong> o HTML nunca executa nada no sistema. Gera, copia e descarrega. Quem executa é o <code>.exe</code> (nativo, sem admin) ou o <code>.ps1</code> (PowerShell 5.1). As três variantes de linha de comandos partilham os mesmos nomes de módulo e ação.</div>
+    </div>
+
+    <h3 class="grupo">Equivalências rápidas <span>execução pelo EXE</span></h3>
+    <div class="grelha-comandos" id="acoesVariantes"></div>
+  </section>
+
+  <!-- ================= barra de seleção global ================= -->
+  <div class="barra-selecao" id="barraSelecao" aria-live="polite">
+    <span class="estado"><strong id="selecionados">0</strong> comandos selecionados</span>
+    <button type="button" class="btn pequeno" id="copiarSelecionados">Copiar selecionados</button>
+    <button type="button" class="btn pequeno principal" id="descarregarSelecionados">Descarregar .ps1</button>
+    <button type="button" class="btn pequeno" id="limparSelecionados">Limpar</button>
+  </div>
+</main>
+
+<footer>
+  <div class="linha">
+    <span>Gest My PC · HTML/CSS/JS puro + <code>gestmypc.exe</code> (.NET Framework, sem dependências)</span>
+    <span>·</span>
+    <span>Não corre como administrador; a elevação é sempre uma escolha tua.</span>
+    <span>·</span>
+    <span id="rodapeCaminho">A calcular caminho local…</span>
+  </div>
+</footer>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
+
+<noscript>
+  <div class="nota" style="margin:20px auto;max-width:900px">Este painel precisa de JavaScript para ler o ambiente e gerar os comandos. O <code>gestmypc.exe</code> e o <code>script\GestMyPC.ps1</code> funcionam sem browser.</div>
+</noscript>
+
+<script src="js/gestmypc.js" defer></script>
+</body>
+</html>
